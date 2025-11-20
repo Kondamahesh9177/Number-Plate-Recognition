@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload - ANPR</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(to right, #2c3e50, #4ca1af);
+            color: white;
+        }
+        .container {
+            margin-top: 50px;
+            background: rgba(255, 255, 255, 0.15);
+            padding: 30px;
+            border-radius: 10px;
+        }
+        .drop-zone {
+            border: 2px dashed #4ca1af;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.3s;
+            background: rgba(255, 255, 255, 0.2);
+        }
+        .drop-zone:hover {
+            background: rgba(255, 255, 255, 0.4);
+        }
+        .img-thumbnail {
+            width: 300px;
+            margin-top: 20px;
+            transition: transform 0.3s ease;
+        }
+        .img-thumbnail:hover {
+            transform: scale(1.05);
+        }
+        .img-thumbnail1 {
+            height:300px;
+            width: 300px;
+            margin-top: 20px;
+            transition: transform 0.3s ease;
+        }
+        .img-thumbnail1:hover {
+            transform: scale(1.05);
+        }
+
+        #loading {
+            display: none;
+            text-align: center;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+<nav class="navbar navbar-dark bg-dark">
+    <div class="container">
+        <a class="navbar-brand" href="/">NPR System</a>
+        <a class="btn btn-outline-light" href="/history"><i class="fa-solid fa-clock"></i> History</a>
+    </div>
+</nav>
+
+<div class="container">
+    <h2 class="text-center mb-4">Upload Image/Video for Detection</h2>
+    <div class="drop-zone" id="dropZone">
+        <p>Drag & Drop files here or click to select</p>
+        <input type="file" id="fileInput" hidden accept="image/*,video/*">
+    </div>
+
+    <div class="text-center">
+        <img id="preview" class="img-thumbnail" style="display:none;">
+        <video id="videoPreview" controls class="img-thumbnail1" style="display:none; width:100%;"></video>
+    </div>
+
+    <button id="uploadBtn" class="btn btn-success w-100 mt-3"><i class="fa-solid fa-upload"></i> Upload & Detect</button>
+    <div id="loading">
+        <div class="spinner-border text-primary"></div>
+        <p>Processing... Please wait.</p>
+    </div>
+</div>
+
+<script>
+    const dropZone = document.getElementById("dropZone");
+    const fileInput = document.getElementById("fileInput");
+    const preview = document.getElementById("preview");
+    const videoPreview = document.getElementById("videoPreview");
+    const uploadBtn = document.getElementById("uploadBtn");
+    const loading = document.getElementById("loading");
+
+    dropZone.onclick = () => fileInput.click();
+    dropZone.ondragover = (e) => { e.preventDefault(); dropZone.style.background = "rgba(255, 255, 255, 0.5)"; };
+    dropZone.ondragleave = () => { dropZone.style.background = "rgba(255, 255, 255, 0.2)"; };
+    dropZone.ondrop = (e) => {
+        e.preventDefault();
+        fileInput.files = e.dataTransfer.files;
+        previewFile();
+    };
+    
+    fileInput.onchange = previewFile;
+
+    function previewFile() {
+        const file = fileInput.files[0];
+        if (file) {
+            if (file.type.startsWith("image")) {
+                preview.src = URL.createObjectURL(file);
+                preview.style.display = "block";
+                videoPreview.style.display = "none";
+            } else if (file.type.startsWith("video")) {
+                videoPreview.src = URL.createObjectURL(file);
+                videoPreview.style.display = "block";
+                preview.style.display = "none";
+            }
+        }
+    }
+
+    uploadBtn.onclick = () => {
+        const file = fileInput.files[0];
+        if (!file) {
+            alert("Please select a file before uploading.");
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append("file", file);
+        loading.style.display = "block";
+        uploadBtn.disabled = true;
+
+        fetch("/upload", {
+            method: "POST",
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            loading.style.display = "none";
+            uploadBtn.disabled = false;
+
+            if (data.detected_plates.length > 0) {
+                localStorage.setItem("results", JSON.stringify(data.detected_plates));
+                window.location.href = "/result";
+            } else {
+                alert("No plates detected.");
+            }
+        })
+        .catch(() => {
+            loading.style.display = "none";
+            uploadBtn.disabled = false;
+            alert("Error uploading file. Please try again.");
+        });
+    };
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

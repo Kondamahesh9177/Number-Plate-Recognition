@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ANPR - Home</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <style>
+        body {
+            background: linear-gradient(to right, #2c3e50, #4ca1af);
+            color: white;
+            font-family: 'Arial', sans-serif;
+        }
+
+        .navbar {
+            background: rgba(0, 0, 0, 0.8);
+        }
+
+        .hero-section {
+            text-align: center;
+            padding: 100px 20px;
+        }
+
+        .hero-section h1 {
+            font-size: 3rem;
+            font-weight: bold;
+            animation: fadeInDown 1s ease-in-out;
+        }
+
+        .hero-section p {
+            font-size: 1.2rem;
+            margin-top: 10px;
+            animation: fadeInUp 1s ease-in-out;
+        }
+
+        .btn-custom {
+            background: #ff7e5f;
+            color: white;
+            font-size: 1.2rem;
+            padding: 10px 20px;
+            border-radius: 30px;
+            transition: all 0.3s ease-in-out;
+        }
+
+        .btn-custom:hover {
+            background: #feb47b;
+            transform: scale(1.1);
+        }
+
+        .info-section {
+            background: white;
+            color: black;
+            padding: 50px 20px;
+            text-align: center;
+            border-radius: 10px;
+            margin-top: 30px;
+        }
+
+        .info-section h2 {
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 768px) {
+            .hero-section h1 {
+                font-size: 2rem;
+            }
+            .hero-section p {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/"><i class="fa-solid fa-car"></i> NPR System</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link" href="/upload">Upload</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/history">History</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="hero-section">
+        <h1>Number Plate Recognition</h1>
+        <p>Effortlessly detect and extract vehicle number plates using AI-driven technology.</p>
+        <a href="/upload" class="btn btn-custom">Get Started</a>
+    </div>
+
+    <div class="container">
+        <div class="info-section">
+            <h2>What is Number Plate Recognition?</h2>
+            <p>
+                Number Plate Recognition (NPR) is an advanced technology that uses **computer vision** and **machine learning** 
+                to detect and extract license plate numbers from vehicles. It is widely used in **traffic enforcement, parking management, 
+                toll collection, and security systems**. By leveraging **AI-powered YOLOv8 and OCR**, our system can **efficiently recognize 
+                plates in real-time** with high accuracy.
+            </p>
+            <p>
+                With advancements in deep learning and object detection, NPR has become a **powerful tool for law enforcement agencies, 
+                smart cities, and automated vehicle monitoring systems**. Our system ensures seamless recognition by integrating the latest AI models.
+            </p>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

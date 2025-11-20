@@ -1,0 +1,6 @@
+train: C:\Users\konda\Downloads\Automatic-Number-Plate-Recognition--ANPR--main (1)\Automatic-Number-Plate-Recognition--ANPR--main\dataset\train\images
+val: C:\Users\konda\Downloads\Automatic-Number-Plate-Recognition--ANPR--main (1)\Automatic-Number-Plate-Recognition--ANPR--main\dataset\valid\images
+test: ../dataset/test/images
+
+nc: 1
+names: ['licence plate']

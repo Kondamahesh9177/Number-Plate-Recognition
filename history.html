@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>History - NPR</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <style>
+        body {
+            background: linear-gradient(to right, #2c3e50, #4ca1af);
+            color: white;
+        }
+
+        .navbar {
+            background: rgba(0, 0, 0, 0.9);
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.15);
+            color: black;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .table {
+            margin-top: 20px;
+        }
+
+        th, td {
+            vertical-align: middle;
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/">NPR System</a>
+            <div>
+                <a class="btn btn-outline-light me-2" href="/">Home</a>
+                <a class="btn btn-outline-light me-2" href="/upload">Upload</a>
+                <a class="btn btn-outline-light me-2" href="/result">Result</a>
+
+                <button class="btn btn-danger" onclick="deleteSelectedRecords()">Delete Selected</button>
+                <button class="btn btn-warning" onclick="deleteAllRecords()">Delete All</button>
+                <button class="btn btn-success" onclick="exportToCSV()">Export to CSV <i class="fa-solid fa-file-csv"></i></button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <h2 class="text-center">Detection History</h2>
+        <table class="table table-striped table-hover table-bordered text-center" id="historyTable">
+            <thead class="table-dark">
+                <tr>
+                    <th><input type="checkbox" id="selectAll" onclick="toggleSelectAll()"></th>
+                    <th>Plate Text</th>
+                    <th>Cropped Image</th>
+                    <th>Confidence (%)</th>
+                    <th>Timestamp</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for plate in plates %}
+                <tr>
+                    <td><input type="checkbox" class="recordCheckbox" value="{{ plate[0] }}"></td>
+                    <td>{{ plate[0] }}</td>
+                    <td>
+                        {% if plate[1] %}
+                            <img src="{{ url_for('send_result', filename=plate[1]) }}" alt="Cropped Plate" width="150px" class="img-thumbnail">
+                        {% else %}
+                            No Image
+                        {% endif %}
+                    </td>
+                    <td>{{ plate[2] | round(2) }}%</td>  <!-- Accuracy Display with Two Decimal Places -->
+                    <td>{{ plate[3] }}</td>  <!-- Timestamp Display -->
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        function exportToCSV() {
+            let table = document.getElementById("historyTable");
+            let rows = table.querySelectorAll("tr");
+            let csvContent = "";
+
+            rows.forEach(row => {
+                let cols = row.querySelectorAll("td, th");
+                let rowData = [];
+                cols.forEach(col => rowData.push(col.innerText.trim()));
+                csvContent += rowData.join(",") + "\n";
+            });
+
+            let blob = new Blob([csvContent], { type: "text/csv" });
+            let a = document.createElement("a");
+            a.href = URL.createObjectURL(blob);
+            a.download = "ANPR_History.csv";
+            a.click();
+        }
+
+        function toggleSelectAll() {
+            let selectAll = document.getElementById("selectAll");
+            let checkboxes = document.querySelectorAll(".recordCheckbox");
+            checkboxes.forEach(checkbox => checkbox.checked = selectAll.checked);
+        }
+
+        function deleteSelectedRecords() {
+            let checkboxes = document.querySelectorAll(".recordCheckbox:checked");
+            let platesToDelete = Array.from(checkboxes).map(cb => cb.value);
+            
+            if (platesToDelete.length === 0) {
+                alert("No records selected for deletion.");
+                return;
+            }
+            
+            if (confirm("Are you sure you want to delete the selected records?")) {
+                platesToDelete.forEach(plate => {
+                    fetch(`/delete_record/${encodeURIComponent(plate)}`, { method: "DELETE" })
+                    .then(response => response.json())
+                    .then(data => {
+                        console.log(data.message);
+                        location.reload();
+                    })
+                    .catch(error => console.error("Error:", error));
+                });
+            }
+        }
+
+        function deleteAllRecords() {
+            if (confirm("Are you sure you want to delete all records?")) {
+                fetch(`/delete_all_records`, { method: "DELETE" })
+                .then(response => response.json())
+                .then(data => {
+                    alert(data.message);
+                    location.reload();
+                })
+                .catch(error => console.error("Error:", error));
+            }
+        }
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
